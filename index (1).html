@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#9c2c77">
+<title>Two Hearts 💕</title>
+<style>
+:root{
+  --pink:#c23b8a;--pink-dark:#8e2463;--purple:#5e2b7a;--pink-soft:#fce7f3;
+  --bg:#fdf2f8;--card:#ffffff;--ink:#2b192e;--muted:#7a5c7e;--line:#f1d5e7;
+}
+body.dark{
+  --bg:#160d18;--card:#221426;--ink:#f8e8f5;--muted:#b694b8;--line:#3b2340;--pink-soft:#36182e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+.app-shell{max-width:540px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.wa-header{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;padding:14px;display:flex;align-items:center;justify-content:space-between}
+.wa-header h1{margin:0;font-size:20px;font-weight:800}
+.icon-btn{background:rgba(255,255,255,.18);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.pad{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:18px;color:var(--pink)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:8px}
+input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-top:4px}
+.btn{width:100%;border:0;border-radius:13px;padding:12px 16px;background:linear-gradient(120deg,var(--purple),var(--pink));color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+.btn.sec{background:var(--pink-soft);color:var(--pink)}
+.mode-switch{display:flex;gap:8px;margin-bottom:10px}
+.mode-btn{flex:1;padding:9px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.mode-btn.active{background:var(--pink-soft);border-color:var(--pink);color:var(--pink)}
+.status-box{padding:10px 12px;border-radius:12px;background:var(--pink-soft);color:var(--pink-dark);font-size:13px;margin-top:10px;white-space:pre-wrap}
+body.dark .status-box{color:#ffb3dc}
+.small{font-size:12px;color:var(--muted);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="wa-header">
+    <div>
+      <h1>💕 Two Hearts</h1>
+      <div style="font-size:11px;opacity:.9">Two Hearts, One World</div>
+    </div>
+    <div>
+      <button class="icon-btn" id="darkBtn" title="Dark Mode">🌙</button>
+      <button class="icon-btn hidden" id="logoutBtn" title="Logout">🚪</button>
+    </div>
+  </header>
+
+  <!-- LOGIN / SIGNUP SCREEN -->
+  <main id="authScreen" class="pad">
+    <div class="card">
+      <h2>Login to Two Hearts 💕</h2>
+      <p class="small">Once you log in, you stay logged in automatically until you tap Logout.</p>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="tabEmailLogin">📧 Gmail / Email</button>
+        <button type="button" class="mode-btn" id="tabPhoneLogin">📱 Phone OTP</button>
+      </div>
+
+      <!-- EMAIL / GMAIL LOGIN -->
+      <div id="emailAuthBox">
+        <div id="nameField" class="hidden">
+          <label>Your Name</label>
+          <input id="nameInput" maxlength="40" placeholder="Enter your name">
+        </div>
+        <label>Gmail / Email Address</label>
+        <input id="emailInput" type="email" autocomplete="email" placeholder="you@gmail.com">
+        <label>Password</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters">
+        <button class="btn" id="emailSubmitBtn">Login</button>
+        <button class="btn sec" id="toggleSignupBtn">Create a new account</button>
+        <button class="btn sec" id="forgotPassBtn">Forgot password?</button>
+      </div>
+
+      <!-- PHONE OTP LOGIN -->
+      <div id="phoneAuthBox" class="hidden">
+        <label>Mobile Number (with country code, e.g. +919876543210)</label>
+        <input id="phoneInput" type="tel" placeholder="+919876543210">
+        <div id="recaptcha-container"></div>
+        <button class="btn" id="sendOtpBtn">Send OTP</button>
+
+        <div id="otpVerifyBox" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otpInput" type="number" placeholder="123456">
+          <button class="btn" id="verifyOtpBtn">Verify & Login</button>
+        </div>
+      </div>
+
+      <div id="authStatus" class="status-box hidden"></div>
+    </div>
+  </main>
+
+  <!-- LOGGED-IN HOME (PART 1 READY) -->
+  <main id="homeScreen" class="pad hidden">
+    <div class="card">
+      <h2 id="welcomeTitle">Welcome 💕</h2>
+      <p class="small" id="userInfoText"></p>
+      <div class="status-box">✅ Part 1 Complete: Login & Persistent Session active. App close panni open pannalum neenga logged-in-laye irupeenga.</div>
+    </div>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA5oMdmgQlzOPHLY3SI4LPhtzxLgUYZsw4",
+  authDomain: "two-hearts-3f1a4.firebaseapp.com",
+  projectId: "two-hearts-3f1a4",
+  storageBucket: "two-hearts-3f1a4.firebasestorage.app",
+  messagingSenderId: "866163952638",
+  appId: "1:866163952638:web:10b19c003f55cd16664eaf"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Keep user logged in across browser/app restarts
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+const $ = id => document.getElementById(id);
+const show = (id, yes = true) => $(id).classList.toggle('hidden', !yes);
+const setStatus = msg => { $('authStatus').textContent = msg; show('authStatus', true); };
+
+if (localStorage.getItem('th_dark') === '1') document.body.classList.add('dark');
+$('darkBtn').onclick = () => {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('th_dark', document.body.classList.contains('dark') ? '1' : '0');
+};
+
+let isSignup = false;
+let confirmationResult = null;
+
+$('tabEmailLogin').onclick = () => {
+  $('tabEmailLogin').classList.add('active');
+  $('tabPhoneLogin').classList.remove('active');
+  show('emailAuthBox', true);
+  show('phoneAuthBox', false);
+};
+
+$('tabPhoneLogin').onclick = () => {
+  $('tabPhoneLogin').classList.add('active');
+  $('tabEmailLogin').classList.remove('active');
+  show('emailAuthBox', false);
+  show('phoneAuthBox', true);
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+  }
+};
+
+$('toggleSignupBtn').onclick = () => {
+  isSignup = !isSignup;
+  show('nameField', isSignup);
+  show('forgotPassBtn', !isSignup);
+  $('emailSubmitBtn').textContent = isSignup ? 'Create Account' : 'Login';
+  $('toggleSignupBtn').textContent = isSignup ? 'Already have an account? Login' : 'Create a new account';
+};
+
+$('emailSubmitBtn').onclick = async () => {
+  const email = $('emailInput').value.trim();
+  const password = $('passwordInput').value;
+  const name = $('nameInput').value.trim();
+  if (!email || !password) return setStatus('Please enter email and password.');
+  if (isSignup && !name) return setStatus('Please enter your name.');
+  $('emailSubmitBtn').disabled = true;
+  try {
+    if (isSignup) {
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      await cred.user.updateProfile({ displayName: name });
+      await db.collection('users').doc(cred.user.uid).set({
+        displayName: name,
+        email: email,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else {
+      await auth.signInWithEmailAndPassword(email, password);
+    }
+  } catch (e) {
+    setStatus(e.message || 'Login failed.');
+  } finally {
+    $('emailSubmitBtn').disabled = false;
+  }
+};
+
+$('forgotPassBtn').onclick = async () => {
+  const email = $('emailInput').value.trim();
+  if (!email) return setStatus('Enter your email first.');
+  try {
+    await auth.sendPasswordResetEmail(email);
+    setStatus('Password reset link sent to your email.');
+  } catch (e) {
+    setStatus(e.message || 'Could not send reset email.');
+  }
+};
+
+$('sendOtpBtn').onclick = async () => {
+  const phone = $('phoneInput').value.trim();
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    return setStatus('Enter phone with country code, like +919876543210.');
+  }
+  $('sendOtpBtn').disabled = true;
+  try {
+    confirmationResult = await auth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
+    show('otpVerifyBox', true);
+    setStatus('OTP sent to ' + phone);
+  } catch (e) {
+    setStatus(e.message || 'Failed to send OTP.');
+  } finally {
+    $('sendOtpBtn').disabled = false;
+  }
+};
+
+$('verifyOtpBtn').onclick = async () => {
+  const code = $('otpInput').value.trim();
+  if (!code || !confirmationResult) return setStatus('Enter the OTP code.');
+  $('verifyOtpBtn').disabled = true;
+  try {
+    const res = await confirmationResult.confirm(code);
+    await db.collection('users').doc(res.user.uid).set({
+      phone: res.user.phoneNumber || '',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (e) {
+    setStatus(e.message || 'Invalid OTP.');
+  } finally {
+    $('verifyOtpBtn').disabled = false;
+  }
+};
+
+$('logoutBtn').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(user => {
+  show('authScreen', !user);
+  show('homeScreen', !!user);
+  show('logoutBtn', !!user);
+  if (user) {
+    $('welcomeTitle').textContent = 'Welcome, ' + (user.displayName || user.phoneNumber || user.email || 'Friend') + ' 💕';
+    $('userInfoText').textContent = 'Signed in as: ' + (user.email || user.phoneNumber || user.uid);
+  }
+});
+</script>
+</body>
+</html>
