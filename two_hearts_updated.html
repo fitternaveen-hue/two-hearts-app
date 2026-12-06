@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a34891">
+<title>Two Hearts</title>
+<style>
+:root{--pink:#b34b98;--purple:#70418f;--bg:#fff5fc;--card:#fff;--ink:#39283d;--muted:#806f83;--line:#efddec}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff5fc,#f3eaff);font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.wrap{max-width:650px;margin:auto;padding:16px 14px 36px}.brand{background:linear-gradient(130deg,#71388f,#b34b98,#ec8ba9);color:white;border-radius:22px;padding:22px;text-align:center;box-shadow:0 10px 28px #7d3c8b24}
+.brand .heart{font-size:43px}.brand h1{margin:2px 0;font-size:29px}.brand p{margin:4px 0 0;font-size:13px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:14px;box-shadow:0 5px 18px #7d3c8b0b}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+input,textarea,button{font:inherit}input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fffaff;color:var(--ink);margin:5px 0 10px}
+textarea{resize:vertical;min-height:72px}.btn{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:700;margin:5px 0;cursor:pointer}
+.btn.secondary{background:#f2e6f4;color:#633c75}.btn.danger{background:#a33d63}.btn:disabled{opacity:.55}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.muted{color:var(--muted)}.hidden{display:none!important}
+.tabs{display:flex;gap:6px;overflow:auto;margin-top:14px}.tab{flex:1;min-width:75px;border:1px solid var(--line);background:white;color:var(--ink);padding:10px 7px;border-radius:11px;font-size:13px}.tab.active{background:#a34891;color:white;border-color:#a34891}
+.status{padding:10px;border-radius:11px;background:#f8eef9;color:#633c75;font-size:13px;margin-top:10px;white-space:pre-wrap}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.code{font-size:28px;font-weight:800;letter-spacing:5px;text-align:center;color:#9a438b;padding:12px;background:#fbf1fa;border-radius:12px}
+.messages{height:310px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px;background:#fffaff;border:1px solid var(--line);border-radius:13px}
+.bubble{max-width:85%;padding:10px 12px;border-radius:14px;background:#f0e6f5;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{background:#f8ddec;align-self:flex-end}.bubble img{max-width:100%;max-height:220px;border-radius:10px;display:block}.time{font-size:10px;color:var(--muted);margin-top:4px}
+.item{padding:12px;background:#fff8fd;border:1px solid var(--line);border-radius:12px;margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.feature{background:#fff7fd;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:13px}
+label{font-size:13px;font-weight:650}.foot{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="heart">💕</div><h1>Two Hearts</h1><p>Two Hearts, One World</p></header>
+
+<section id="authPanel" class="card">
+<h2 id="authTitle">Welcome back</h2>
+<div id="nameWrap" class="hidden"><label>Your display name</label><input id="name" maxlength="40" placeholder="Your name"></div>
+<label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters">
+<button class="btn" id="authBtn">Login</button>
+<button class="btn secondary" id="toggleAuth">Create a new account</button>
+<button class="btn secondary" id="forgotBtn">Forgot password?</button>
+<div id="authStatus" class="status hidden" role="status"></div>
+<p class="small">Use your own account. Never share your password or verification codes.</p>
+</section>
+
+<section id="appPanel" class="hidden">
+<div class="card">
+<h2 id="welcome">Your shared space 💗</h2>
+<div id="coupleStatus" class="status">Checking your couple connection…</div>
+<div class="grid" style="margin-top:12px">
+<div class="feature">💬 Private chat</div><div class="feature">📷 Photo sharing</div>
+<div class="feature">🎂 Birthday reminder</div><div class="feature">🔐 Invite-only space</div>
+</div>
+<button class="btn secondary" id="logoutBtn">Log out</button>
+</div>
+
+<div id="linkPanel" class="card">
+<h2>Connect your two accounts 💞</h2>
+<p class="small">One person creates a one-time invite code. The other person enters it to connect. Codes expire after 24 hours.</p>
+<button class="btn" id="createInviteBtn">Create invite code</button>
+<div id="inviteCode" class="code hidden"></div>
+<button class="btn secondary hidden" id="copyInviteBtn">Copy invite code</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+<label>Enter your partner's invite code</label>
+<input id="joinCode" maxlength="10" autocapitalize="characters" placeholder="10-character code">
+<button class="btn secondary" id="joinBtn">Join couple</button>
+<div id="linkStatus" class="status hidden"></div>
+</div>
+
+<div id="couplePanel" class="hidden">
+<div class="tabs">
+<button class="tab active" data-tab="chat">💬 Chat</button>
+<button class="tab" data-tab="photos">📷 Photos</button>
+<button class="tab" data-tab="birthday">🎂 Birthday</button>
+</div>
+<section id="chatTab" class="card">
+<h2>Private chat 💬</h2>
+<div id="messages" class="messages"><div class="small">Messages will appear here.</div></div>
+<form id="sendForm" class="row" style="margin-top:10px">
+<input id="messageInput" maxlength="3000" placeholder="Write a message…" required aria-label="Message">
+<button class="btn" style="max-width:90px;margin:5px 0">Send</button>
+</form>
+<p class="small">Only the two linked accounts can read this chat when the security rules below are installed.</p>
+</section>
+<section id="photosTab" class="card hidden">
+<h2>Share a photo 📷</h2>
+<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="btn" id="uploadBtn">Upload photo</button>
+<div id="photoStatus" class="status hidden"></div>
+<p class="small">Images are limited to 5 MB. Share only photos you have permission to share. Avoid private or sensitive images.</p>
+</section>
+<section id="birthdayTab" class="card hidden">
+<h2>Birthday reminder 🎂</h2>
+<p class="small">Save your own birthday. Your connected partner can see it. The app displays an in-app reminder; it does not send an Android push notification.</p>
+<label>Your birthday</label><input id="birthdayDate" type="date">
+<button class="btn" id="saveBirthdayBtn">Save my birthday</button>
+<div id="birthdayStatus" class="status hidden"></div>
+<div id="birthdayList" style="margin-top:10px"></div>
+</section>
+</div>
+</section>
+<div id="globalStatus" class="status hidden" role="status"></div>
+<footer class="foot">Two Hearts · Firebase-powered demo · Keep your account secure</footer>
+</div>
+
+<!-- Firebase compat CDN keeps this project in one HTML file. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+/*
+  STEP: Replace every placeholder below with the Web app config
+  from Firebase Console > Project settings > Your apps > Web app.
+*/
+const firebaseConfig = {
+  apiKey: "AIzaSyA5oMdmgQlzOPHLY3SI4LPhtzxLgUYZsw4",
+  authDomain: "two-hearts-3f1a4.firebaseapp.com",
+  projectId: "two-hearts-3f1a4",
+  storageBucket: "two-hearts-3f1a4.firebasestorage.app",
+  messagingSenderId: "866163952638",
+  appId: "1:866163952638:web:10b19c003f55cd16664eaf"
+};
+
+const $ = id => document.getElementById(id);
+const show = (id, yes=true) => $(id).classList.toggle('hidden', !yes);
+const status = (id, msg) => { $(id).textContent = msg; show(id, true); };
+const safeError = e => {
+  const map = {
+    'auth/email-already-in-use':'That email is already registered.',
+    'auth/invalid-email':'Enter a valid email address.',
+    'auth/weak-password':'Choose a password with at least 6 characters.',
+    'auth/invalid-credential':'Email or password is incorrect.',
+    'auth/user-not-found':'No account found for this email.',
+    'auth/wrong-password':'Email or password is incorrect.',
+    'auth/too-many-requests':'Too many attempts. Try again later.',
+    'permission-denied':'Access denied. Check that the Firestore rules were installed.',
+    'storage/unauthorized':'Photo access denied. Check Storage rules and billing setup.'
+  };
+  return map[e.code] || e.message || 'Something went wrong. Please try again.';
+};
+
+let auth, db, storage, currentUser=null, coupleId=null, coupleData=null;
+let messagesUnsub=null, birthdayUnsub=null, isSignup=false, uploadBusy=false;
+
+try {
+  const bad = Object.values(firebaseConfig).some(v => String(v).startsWith('PASTE_'));
+  if (bad) {
+    status('authStatus','First paste your Firebase Web app configuration into this file, then reload.');
+  } else {
+    firebase.initializeApp(firebaseConfig);
+    auth=firebase.auth(); db=firebase.firestore(); storage=firebase.storage();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+  }
+} catch(e) { status('authStatus','Firebase setup error: '+e.message); }
+
+$('toggleAuth').onclick=()=>{
+  isSignup=!isSignup;
+  $('authTitle').textContent=isSignup?'Create your account':'Welcome back';
+  $('authBtn').textContent=isSignup?'Sign up':'Login';
+  $('toggleAuth').textContent=isSignup?'I already have an account':'Create a new account';
+  show('nameWrap',isSignup); show('forgotBtn',!isSignup);
+};
+$('authBtn').onclick=async()=>{
+  if(!auth){status('authStatus','Add your Firebase config first.');return}
+  const email=$('email').value.trim(), password=$('password').value;
+  if(!email||!password){status('authStatus','Enter your email and password.');return}
+  if(isSignup&&!$('name').value.trim()){status('authStatus','Enter your display name.');return}
+  $('authBtn').disabled=true;
+  try{
+    if(isSignup){
+      const cred=await auth.createUserWithEmailAndPassword(email,password);
+      await cred.user.updateProfile({displayName:$('name').value.trim()});
+      await db.collection('users').doc(cred.user.uid).set({
+        displayName:$('name').value.trim(), email:email, createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await cred.user.sendEmailVerification();
+      status('authStatus','Account created. A verification email has been sent. You can continue to the app.');
+    }else{
+      await auth.signInWithEmailAndPassword(email,password);
+    }
+  }catch(e){status('authStatus',safeError(e))}
+  finally{$('authBtn').disabled=false}
+};
+$('forgotBtn').onclick=async()=>{
+  if(!auth)return;
+  const email=$('email').value.trim();
+  if(!email){status('authStatus','Enter your email first.');return}
+  try{await auth.sendPasswordResetEmail(email);status('authStatus','Password reset email sent.')}
+  catch(e){status('authStatus',safeError(e))}
+};
+$('logoutBtn').onclick=()=>auth.signOut();
+
+auth && auth.onAuthStateChanged(async user=>{
+  currentUser=user;
+  show('authPanel',!user);show('appPanel',!!user);
+  if(!user){stopListeners();coupleId=null;coupleData=null;return}
+  $('welcome').textContent='Welcome, '+(user.displayName||'friend')+' 💗';
+  await findCouple();
+});
+
+function stopListeners(){
+  if(messagesUnsub){messagesUnsub();messagesUnsub=null}
+  if(birthdayUnsub){birthdayUnsub();birthdayUnsub=null}
+}
+async function findCouple(){
+  stopListeners();coupleId=null;coupleData=null;show('couplePanel',false);show('linkPanel',true);
+  status('coupleStatus','Looking for your couple connection…');
+  try{
+    const a=await db.collection('couples').where('member1','==',currentUser.uid).limit(1).get();
+    const b=await db.collection('couples').where('member2','==',currentUser.uid).limit(1).get();
+    const doc=!a.empty?a.docs[0]:(!b.empty?b.docs[0]:null);
+    if(!doc){status('coupleStatus','Not connected yet. Create or enter an invite code below.');return}
+    coupleId=doc.id;coupleData=doc.data();
+    show('linkPanel',false);show('couplePanel',true);
+    status('coupleStatus','Connected securely with your partner. 💞');
+    listenMessages();loadBirthdays();
+  }catch(e){status('coupleStatus',safeError(e))}
+}
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeCode(){let out='';const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);for(const n of bytes)out+=alphabet[n%alphabet.length];return out}
+$('createInviteBtn').onclick=async()=>{
+  if(!currentUser)return;
+  $('createInviteBtn').disabled=true;
+  try{
+    const code=makeCode(), coupleRef=db.collection('couples').doc();
+    const expiry=firebase.firestore.Timestamp.fromDate(new Date(Date.now()+24*60*60*1000));
+    await db.runTransaction(async tx=>{
+      tx.set(coupleRef,{member1:currentUser.uid,member2:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.set(db.collection('invites').doc(code),{
+        coupleId:coupleRef.id,ownerUid:currentUser.uid,used:false,expiresAt:expiry,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+    $('inviteCode').textContent=code;show('inviteCode',true);show('copyInviteBtn',true);
+    status('linkStatus','Share this code with your partner. It expires in 24 hours and can be used once.');
+  }catch(e){status('linkStatus',safeError(e))}
+  finally{$('createInviteBtn').disabled=false}
+};
+$('copyInviteBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('inviteCode').textContent);status('linkStatus','Invite code copied.')}
+  catch(e){status('linkStatus','Your invite code is: '+$('inviteCode').textContent)}
+};
+$('joinBtn').onclick=async()=>{
+  const code=$('joinCode').value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{10}$/.test(code)){status('linkStatus','Enter the 10-character invite code.');return}
+  $('joinBtn').disabled=true;
+  try{
+    const inviteRef=db.collection('invites').doc(code);
+    await db.runTransaction(async tx=>{
+      const inviteSnap=await tx.get(inviteRef);
+      if(!inviteSnap.exists)throw new Error('Invite code not found.');
+      const inv=inviteSnap.data();
+      if(inv.used)throw new Error('This invite code has already been used.');
+      if(inv.ownerUid===currentUser.uid)throw new Error('You cannot join your own invite.');
+      if(inv.expiresAt.toDate()<new Date())throw new Error('This invite code has expired.');
+      const coupleRef=db.collection('couples').doc(inv.coupleId);
+      const coupleSnap=await tx.get(coupleRef);
+      if(!coupleSnap.exists||coupleSnap.data().member2)throw new Error('This couple room is already full.');
+      tx.update(coupleRef,{member2:currentUser.uid});
+      tx.update(inviteRef,{used:true});
+    });
+    $('joinCode').value='';status('linkStatus','Connected! Your shared space is ready. 💗');await findCouple();
+  }catch(e){status('linkStatus',safeError(e))}
+  finally{$('joinBtn').disabled=false}
+};
+
+function listenMessages(){
+  if(messagesUnsub)messagesUnsub();
+  const box=$('messages');
+  messagesUnsub=db.collection('couples').doc(coupleId).collection('messages')
+    .orderBy('createdAt','asc').limit(100)
+    .onSnapshot(snap=>{
+      box.innerHTML='';
+      if(snap.empty){box.textContent='No messages yet. Say hello! 💗';return}
+      snap.forEach(doc=>{
+        const m=doc.data(), mine=m.senderId===currentUser.uid;
+        const bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
+        if(m.type==='image'&&m.storagePath){
+          const img=document.createElement('img');img.alt='Shared photo';img.loading='lazy';
+          img.style.minHeight='80px';img.style.background='#f0e6f5';bubble.appendChild(img);
+          storage.ref(m.storagePath).getBytes(5*1024*1024).then(bytes=>{
+            const blob=new Blob([bytes],{type:m.imageType||'image/jpeg'});
+            const objectUrl=URL.createObjectURL(blob);img.src=objectUrl;
+            img.onload=()=>URL.revokeObjectURL(objectUrl);
+          }).catch(()=>{img.alt='Photo unavailable or access denied';});
+        }else{
+          const text=document.createElement('div');text.textContent=m.text||'';bubble.appendChild(text);
+        }
+        const tm=document.createElement('div');tm.className='time';
+        tm.textContent=(mine?'You':'Partner')+(m.createdAt?' · '+m.createdAt.toDate().toLocaleString():'');
+        bubble.appendChild(tm);box.appendChild(bubble);
+      });
+      box.scrollTop=box.scrollHeight;
+    },e=>status('globalStatus','Chat error: '+safeError(e)));
+}
+$('sendForm').onsubmit=async e=>{
+  e.preventDefault();const text=$('messageInput').value.trim();if(!text||!coupleId)return;
+  const btn=$('sendForm').querySelector('button');btn.disabled=true;
+  try{
+    await db.collection('couples').doc(coupleId).collection('messages').add({
+      senderId:currentUser.uid,type:'text',text:text,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('messageInput').value='';
+  }catch(err){status('globalStatus',safeError(err))}
+  finally{btn.disabled=false}
+};
+
+$('uploadBtn').onclick=async()=>{
+  if(uploadBusy||!coupleId)return;
+  const file=$('photoFile').files[0];
+  if(!file){status('photoStatus','Choose a photo first.');return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){status('photoStatus','Choose a JPG, PNG or WebP image.');return}
+  if(file.size>5*1024*1024){status('photoStatus','Photo must be 5 MB or smaller.');return}
+  uploadBusy=true;$('uploadBtn').disabled=true;
+  try{
+    const path=`couples/${coupleId}/${currentUser.uid}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+    const ref=storage.ref().child(path);
+    await ref.put(file,{contentType:file.type});
+    await db.collection('couples').doc(coupleId).collection('messages').add({
+      senderId:currentUser.uid,type:'image',storagePath:path,imageType:file.type,text:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('photoFile').value='';status('photoStatus','Photo shared with your connected partner. 📷');
+  }catch(e){status('photoStatus',safeError(e))}
+  finally{uploadBusy=false;$('uploadBtn').disabled=false}
+};
+
+rTabs();
+function rTabs(){
+ document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+   ['chat','photos','birthday'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==btn.dataset.tab));
+ }));
+}
+async function loadBirthdays(){
+ if(birthdayUnsub)birthdayUnsub();
+ const members=[coupleData.member1,coupleData.member2].filter(Boolean);
+ const refs=members.map(uid=>db.collection('couples').doc(coupleId).collection('birthdays').doc(uid));
+ birthdayUnsub=db.collection('couples').doc(coupleId).collection('birthdays')
+   .onSnapshot(async snap=>{
+     const list=$('birthdayList');list.innerHTML='';
+     let docs=snap.docs.map(d=>({uid:d.id,...d.data()}));
+     docs.forEach(b=>{
+       const el=document.createElement('div');el.className='item';
+       const date=new Date(b.date+'T00:00:00');
+       const today=new Date();today.setHours(0,0,0,0);
+       let next=new Date(today.getFullYear(),date.getMonth(),date.getDate());
+       if(next<today)next.setFullYear(next.getFullYear()+1);
+       const days=Math.round((next-today)/86400000);
+       el.textContent=(b.uid===currentUser.uid?'Your birthday':'Partner birthday')+': '+date.toLocaleDateString()+' · '+(days===0?'Today! 🎉':days+' days to go');
+       list.appendChild(el);
+     });
+     if(!docs.length)list.textContent='No birthdays saved yet.';
+     const mine=docs.find(d=>d.uid===currentUser.uid);
+     $('birthdayDate').value=mine?mine.date:'';
+   },e=>status('birthdayStatus',safeError(e)));
+}
+$('saveBirthdayBtn').onclick=async()=>{
+ const date=$('birthdayDate').value;
+ if(!date){status('birthdayStatus','Choose your birthday.');return}
+ try{
+  await db.collection('couples').doc(coupleId).collection('birthdays').doc(currentUser.uid).set({
+   date:date,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  status('birthdayStatus','Birthday saved. Your partner can see the reminder. 🎂');
+ }catch(e){status('birthdayStatus',safeError(e))}
+};
+</script>
+</body>
+</html>
